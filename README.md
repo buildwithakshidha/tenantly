@@ -4,7 +4,7 @@ A multi-tenant team workspace built with **FastAPI**, **PostgreSQL (Row-Level Se
 One codebase serves many organizations with strict data isolation, role-based access,
 expiring email invites, and plan-based quotas enforced via payment webhooks.
 
-> Status: Phase 0 (scaffold). Live demo: _coming soon_
+> Status: Phase 1 (auth + migrations). Live demo: https://tenantly-api-8mxx.onrender.com/docs
 
 ## Planned features
 - Organization workspaces, users in multiple orgs, tenant switching
