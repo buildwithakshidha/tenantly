@@ -7,6 +7,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
+from app.services.orgs import create_org_with_owner
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -18,6 +19,9 @@ def register(body: RegisterIn, db: Session = Depends(get_db)) -> User:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
     user = User(email=email, password_hash=hash_password(body.password), full_name=body.full_name)
     db.add(user)
+    db.flush()
+    owner_name = body.full_name or email.split("@")[0]
+    create_org_with_owner(db, user, body.org_name or f"{owner_name}'s Workspace")
     db.commit()
     return user
 

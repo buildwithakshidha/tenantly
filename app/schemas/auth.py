@@ -8,6 +8,8 @@ class RegisterIn(BaseModel):
     # bcrypt only uses the first 72 bytes, so cap it
     password: str = Field(min_length=8, max_length=72)
     full_name: str = Field(default="", max_length=120)
+    # Name of the first workspace; defaults to "<name>'s Workspace"
+    org_name: str | None = Field(default=None, min_length=2, max_length=120)
 
 
 class LoginIn(BaseModel):

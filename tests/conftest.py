@@ -11,15 +11,18 @@ from app.main import app
 
 
 @pytest.fixture()
-def client():
+def session_factory():
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     Base.metadata.create_all(engine)
-    TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
+
+@pytest.fixture()
+def client(session_factory):
     def override_get_db():
-        db = TestingSession()
+        db = session_factory()
         try:
             yield db
         finally:
