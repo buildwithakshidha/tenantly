@@ -27,8 +27,18 @@ SET = text("SELECT set_config('app.current_org', :o, true)")
 ORG_A, ORG_B = uuid.uuid4(), uuid.uuid4()
 
 
+SAFE_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
 @pytest.fixture(scope="module")
 def engines():
+    # These tests DROP the public schema, so never allow them near a real database.
+    target = make_url(URL)
+    if target.host not in SAFE_HOSTS or "test" not in (target.database or ""):
+        pytest.fail(
+            "Refusing to run: TEST_DATABASE_URL must point at localhost and a database whose "
+            f"name contains 'test' (got host={target.host!r}, db={target.database!r})."
+        )
     admin = create_engine(URL, isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
         c.execute(text("DROP SCHEMA public CASCADE"))
