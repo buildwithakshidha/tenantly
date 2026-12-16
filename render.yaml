@@ -13,7 +13,11 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      # Owner connection: used only by Alembic migrations
       - key: DATABASE_URL
+        sync: false
+      # Restricted 'tenantly_app' connection: used by the running app so RLS applies
+      - key: APP_DATABASE_URL
         sync: false
       - key: REDIS_URL
         sync: false

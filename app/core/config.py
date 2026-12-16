@@ -10,15 +10,19 @@ class Settings(BaseSettings):
     app_env: str = "development"
     secret_key: str = DEV_SECRET
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/tenantly"
+    # Runtime connection as the restricted role (tenantly_app). Falls back to database_url.
+    app_database_url: str | None = None
     redis_url: str = "redis://localhost:6379/0"
     access_token_expire_minutes: int = 60
     jwt_algorithm: str = "HS256"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    @field_validator("database_url")
+    @field_validator("database_url", "app_database_url")
     @classmethod
-    def use_psycopg_driver(cls, v: str) -> str:
+    def use_psycopg_driver(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
         # Neon/Render give "postgres://" or "postgresql://"; SQLAlchemy needs the driver named.
         if v.startswith("postgres://"):
             v = "postgresql://" + v[len("postgres://"):]

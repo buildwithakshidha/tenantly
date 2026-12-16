@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
+from app.db.tenant import set_tenant
 from app.db.session import get_db
 from app.models.organization import Membership, Organization
 from app.models.user import User
@@ -50,6 +51,7 @@ def get_org_context(
     if row is None:
         # 404 (not 403) so outsiders cannot learn which orgs exist
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Organization not found")
+    set_tenant(db, row[0].id)  # from here on, RLS limits every query to this org
     return OrgContext(org=row[0], membership=row[1])
 
 

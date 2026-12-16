@@ -6,6 +6,10 @@ expiring email invites, and plan-based quotas enforced via payment webhooks.
 
 > Status: Phase 1 (auth + migrations). Live demo: https://tenantly-api-8mxx.onrender.com/docs
 
+- Auth (JWT, bcrypt)
+- Multi-tenant organizations, users can belong to many orgs
+- Role-based access (owner / admin / member)
+
 ## Planned features
 - Organization workspaces, users in multiple orgs, tenant switching
 - PostgreSQL RLS so Org A can never read Org B's data (with automated tests)
